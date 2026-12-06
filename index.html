@@ -974,7 +974,7 @@
                 mass: `<div class="grid-inputs"><div class="field"><label>De l'allée</label><input type="number" id="a_start" placeholder="ex: 1"></div><div class="field"><label>À l'allée</label><input type="number" id="a_end" placeholder="ex: 10"></div></div>`
             },
             badge: `<div class="field" style="margin-bottom:14px;"><label>Nom de l'Opérateur</label><input type="text" id="b_name" placeholder="ex: DUPONT Jean"></div><div class="field"><label>N° Badge (4 chiffres)</label><input type="number" id="b_id" maxlength="4" placeholder="ex: 1234"></div>`,
-            etoile: `<div class="field"><label>Numéro ou code texte (Points)</label><input type="text" id="star_code" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="ex: 5522051"></div>`
+            etoile: `<div class="field"><label>Numéro du point (chiffres uniquement)</label><input type="text" id="star_code" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="ex: 5522051"></div>`
         };
 
         function escapeHtml(s) {
@@ -1222,13 +1222,12 @@
             labelsToPrint = [];
         }
 
-        // Étoile : on ne garde que les caractères utiles — un copier-coller ramène souvent
-        // des espaces, tabulations, retours ligne ou espaces insécables qui rendent le
-        // Data Matrix faux. Les lettres/chiffres sont conservés (le champ accepte un code texte).
+        // Étoile : chiffres uniquement, sans espace — un copier-coller ramène souvent des
+        // espaces, tabulations, points ou lettres qui rendent le Data Matrix faux.
         function sanitizeStarCode() {
             const el = document.getElementById('star_code');
             if (!el) return;
-            const clean = el.value.replace(/[\s\u00a0\u2000-\u200f\u2028\u2029\u202f\u205f\ufeff]/g, '');
+            const clean = el.value.replace(/[^0-9]/g, '');
             if (clean === el.value) return;
             el.value = clean;
             if (!clean) {
@@ -1345,7 +1344,7 @@
                     `;
                     addLabel(dataUrl, html, zplBadge(base, name || id), 0, true);
                 } else if (currentTab === 'etoile') {
-                    const sc = document.getElementById('star_code').value.replace(/[\s\u00a0\u2000-\u200f\u2028\u2029\u202f\u205f\ufeff]/g, '');
+                    const sc = document.getElementById('star_code').value.replace(/[^0-9]/g, '');
                     let dm = dmPngData(sc, 6, 2);
                     let html = `
                         <div class="barcode-box"><img src="${dm.dataUrl}" alt=""${imgSizeStyle(dm.dots)}></div>
