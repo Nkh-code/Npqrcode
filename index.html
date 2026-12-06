@@ -800,6 +800,92 @@
                 display: none;
             }
         }
+
+        /* =====================================================================
+           ONGLET ÉCRAN — afficher l'allée + plusieurs emplacements (lecture)
+           ===================================================================== */
+        .main-layout.ecran-mode { display: block; }
+        .main-layout.ecran-mode .config-card,
+        .main-layout.ecran-mode .studio-card { display: none !important; }
+
+        .ecran-zone { --ec-k: 2; }
+        #ecran-zone:fullscreen { background: var(--bg); padding: 18px 20px; overflow: auto; }
+
+        .ecran-controls {
+            display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px;
+            background: var(--surface); border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg); padding: 12px 14px; box-shadow: var(--shadow-sm);
+        }
+        .ec-field { display: flex; flex-direction: column; gap: 4px; }
+        .ec-field label {
+            font-size: 10.5px; font-weight: 700; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: .5px;
+        }
+        .ec-field input, .ec-field select {
+            height: 38px; width: 108px; border: 1px solid var(--input-border);
+            background: var(--input-bg); color: var(--text); border-radius: var(--radius-sm);
+            padding: 0 10px; font-size: 15px; font-weight: 600; font-family: inherit;
+        }
+        .ec-field-mini input { width: 70px; text-align: center; }
+        .ec-field-area select { width: 104px; }
+        .ec-field input:focus, .ec-field select:focus {
+            outline: none; border-color: var(--input-focus); box-shadow: 0 0 0 3px var(--accent-light);
+        }
+        .ec-sep { width: 1px; align-self: stretch; background: var(--card-border); margin: 0 4px; }
+        .ec-spacer { flex: 1 1 auto; }
+        .ec-btn {
+            height: 38px; display: inline-flex; align-items: center; justify-content: center;
+            gap: 6px; border-radius: var(--radius-sm); border: 1px solid var(--card-border);
+            background: var(--surface); color: var(--text); font-family: inherit;
+            font-size: 13px; font-weight: 700; padding: 0 13px; cursor: pointer;
+        }
+        .ec-btn:hover { background: var(--surface-hover); }
+        .ec-btn-add { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .ec-btn-add:hover { background: var(--accent); filter: brightness(1.08); }
+        .ec-btn-ghost { width: 38px; padding: 0; }
+        .ec-zoom { display: flex; border: 1px solid var(--card-border); border-radius: var(--radius-sm); overflow: hidden; }
+        .ec-zoom-btn {
+            height: 36px; width: 42px; border: 0; background: var(--surface); color: var(--text-secondary);
+            font-weight: 700; font-size: 12px; cursor: pointer; font-family: inherit;
+        }
+        .ec-zoom-btn.active { background: var(--accent); color: #fff; }
+
+        .ecran-board {
+            display: flex; flex-wrap: wrap; gap: 30px 34px; justify-content: flex-start;
+            align-items: flex-start; margin-top: 26px; min-height: 120px; padding: 0 4px;
+        }
+        .ec-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .ec-label-wrap { width: calc(144px * var(--ec-k)); height: calc(96px * var(--ec-k)); }
+        .ec-label { width: 144px; height: 96px; transform: scale(var(--ec-k)); transform-origin: top left; }
+        .ec-card-x {
+            position: absolute; top: -11px; right: -11px; width: 26px; height: 26px; z-index: 3;
+            display: flex; align-items: center; justify-content: center; border-radius: 50%;
+            border: 1px solid var(--card-border); background: var(--surface); color: var(--text-secondary);
+            font-size: 16px; line-height: 1; cursor: pointer; box-shadow: var(--shadow-sm);
+        }
+        .ec-card-x:hover { background: #ef4444; border-color: #ef4444; color: #fff; }
+        .ec-card-cap {
+            font-size: 12.5px; font-weight: 700; color: var(--text-secondary);
+            letter-spacing: .2px; text-align: center;
+        }
+        .ecran-empty {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 12px; padding: 46px 20px; color: var(--text-muted); text-align: center;
+            border: 1px dashed var(--card-border); border-radius: var(--radius-lg); width: 100%;
+        }
+        .ecran-empty svg { width: 40px; height: 40px; opacity: .55; }
+        .ecran-empty p { font-size: 13px; line-height: 1.6; margin: 0; }
+
+        @media (max-width: 760px) {
+            .ec-field input, .ec-field select { width: 84px; }
+            .ec-field-mini input { width: 60px; }
+            .ec-spacer { display: none; }
+            .ecran-zone { --ec-k: 1.9; }
+            .ecran-board { gap: 22px; }
+            .ec-field label { font-size: 10px; }
+            .ec-btn, .ec-field input, .ec-field select { height: 42px; }
+            .ec-card-x { width: 32px; height: 32px; font-size: 18px; top: -8px; right: -8px; }
+        }
     </style>
 </head>
 <body>
@@ -863,6 +949,10 @@
             <div id="btn-etoile" class="nav-item" onclick="switchTab('etoile', this)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
                 <span>Étoile</span>
+            </div>
+            <div id="btn-ecran" class="nav-item" onclick="switchTab('ecran', this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                <span>Écran</span>
             </div>
         </div>
     </nav>
@@ -939,6 +1029,56 @@
                     <p>Complétez les champs du formulaire pour générer automatiquement l'aperçu de l'étiquette.</p>
                 </div>
                 <div id="print-zone"></div>
+            </div>
+        </section>
+
+        <!-- Onglet ÉCRAN : afficher plusieurs étiquettes côte à côte (lecture à l'écran) -->
+        <section id="ecran-zone" class="ecran-zone" style="display:none;">
+            <div class="ecran-controls">
+                <div class="ec-field ec-field-area">
+                    <label>Zone</label>
+                    <select id="ec_area" onchange="ecSave()"></select>
+                </div>
+                <div class="ec-field">
+                    <label>Allée</label>
+                    <input type="number" id="ec_a" inputmode="numeric" placeholder="ex: 12">
+                </div>
+                <div class="ec-sep"></div>
+                <div class="ec-field ec-field-mini">
+                    <label>Étagère</label>
+                    <input type="text" id="ec_etg" maxlength="1" style="text-transform:uppercase;" placeholder="A">
+                </div>
+                <div class="ec-field ec-field-mini">
+                    <label>Étage</label>
+                    <input type="number" id="ec_niv" placeholder="1">
+                </div>
+                <div class="ec-field ec-field-mini">
+                    <label>Place</label>
+                    <input type="text" id="ec_pl" maxlength="1" style="text-transform:uppercase;" placeholder="A">
+                </div>
+                <button class="ec-btn ec-btn-add" onclick="ecAdd()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    <span>Ajouter</span>
+                </button>
+                <div class="ec-spacer"></div>
+                <div class="ec-zoom">
+                    <button class="ec-zoom-btn active" data-k="2" onclick="ecSetZoom(2)">2×</button>
+                    <button class="ec-zoom-btn" data-k="3" onclick="ecSetZoom(3)">3×</button>
+                    <button class="ec-zoom-btn" data-k="4" onclick="ecSetZoom(4)">4×</button>
+                </div>
+                <button class="ec-btn ec-btn-ghost" onclick="ecFullscreen()" title="Plein écran">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M16 3h3a2 2 0 0 1 2 2v3"></path><path d="M8 21H5a2 2 0 0 1-2-2v-3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path></svg>
+                </button>
+                <button class="ec-btn ec-btn-ghost" onclick="ecClear()" title="Tout retirer">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"></path><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+                </button>
+            </div>
+
+            <div class="ecran-board" id="ec-board">
+                <div class="ecran-empty" id="ec-empty">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="4" width="20" height="13" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                    <p>Tape le n° d'allée puis Entrée pour afficher son étiquette.<br>Ajoute ensuite les emplacements de cette allée : ils restent tous à l'écran.</p>
+                </div>
             </div>
         </section>
     </main>
@@ -1185,11 +1325,25 @@
             const hasArea = (tab === 'emplacement' || tab === 'allee');
             document.getElementById('mode-ui').style.display = hasArea ? 'flex' : 'none';
             document.getElementById('area-selection-zone').style.display = hasArea ? 'flex' : 'none';
-            
+
+            // Onglet Écran : plein écran de travail, on masque formulaire + aperçu
+            const isEcran = (tab === 'ecran');
+            const layout = document.querySelector('.main-layout');
+            if (layout) layout.classList.toggle('ecran-mode', isEcran);
+            const ecZone = document.getElementById('ecran-zone');
+            if (ecZone) ecZone.style.display = isEcran ? 'block' : 'none';
+
             if (hasArea) {
                 setupAreaGrid();
                 const badge = document.getElementById('selectedAreaBadge');
                 if (badge) badge.innerText = 'Aucune';
+            }
+
+            if (isEcran) {
+                ecSync();
+                const a = document.getElementById('ec_a');
+                if (a) setTimeout(() => a.focus(), 60);
+                return;
             }
             setSubMode('single');
         }
@@ -1724,8 +1878,240 @@
             browserPrint();
         }
 
+        /* =====================================================================
+           ONGLET ÉCRAN — afficher une allée + plusieurs emplacements à l'écran
+           (pas d'impression : on lit les étiquettes sans se déplacer en allée)
+           ===================================================================== */
+        const EC_KEY = 'nkh_ecran_v1';
+        let ecItems = [];
+        let ecZoom = 2;
+        let ecArea = '1';
+        let ecReady = false;
+
+        function ecEl(id) { return document.getElementById(id); }
+
+        function ecLoad() {
+            try {
+                const raw = localStorage.getItem(EC_KEY);
+                if (!raw) return;
+                const s = JSON.parse(raw);
+                if (s && Array.isArray(s.items)) ecItems = s.items.filter(i => i && (i.type === 'allee' || i.type === 'emp'));
+                if (s && s.zoom) ecZoom = Number(s.zoom) || 2;
+                if (s && s.area) ecArea = String(s.area);
+            } catch (e) { /* stockage indisponible → on repart d'un écran vide */ }
+        }
+
+        function ecSave() {
+            try {
+                const sel = ecEl('ec_area');
+                localStorage.setItem(EC_KEY, JSON.stringify({ items: ecItems, zoom: ecZoom, area: sel ? sel.value : ecArea }));
+            } catch (e) { /* ignore */ }
+        }
+
+        function ecInit() {
+            if (ecReady) return;
+            const sel = ecEl('ec_area');
+            if (sel && !sel.options.length) {
+                areaList.forEach(n => {
+                    const o = document.createElement('option');
+                    o.value = String(n);
+                    o.textContent = 'Area ' + n;
+                    sel.appendChild(o);
+                });
+            }
+            ecLoad();
+            if (sel && ecArea) sel.value = ecArea;
+
+            ['ec_a', 'ec_etg', 'ec_niv', 'ec_pl'].forEach(id => {
+                const el = ecEl(id);
+                if (!el) return;
+                el.addEventListener('keydown', ev => {
+                    if (ev.key === 'Enter') { ev.preventDefault(); ecAdd(); }
+                });
+            });
+            ['ec_etg', 'ec_pl'].forEach(id => {
+                const el = ecEl(id);
+                if (!el) return;
+                el.addEventListener('input', () => {
+                    const up = el.value.toUpperCase().replace(/[^A-Z]/g, '');
+                    if (up !== el.value) el.value = up;
+                });
+            });
+
+            ecReady = true;
+            ecApplyZoom();
+            ecRender();
+        }
+
+        function ecSync() {
+            ecInit();
+            ecApplyZoom();
+        }
+
+        function ecApplyZoom() {
+            const z = ecEl('ecran-zone');
+            if (z) z.style.setProperty('--ec-k', ecZoom);
+            document.querySelectorAll('.ec-zoom-btn').forEach(b => {
+                b.classList.toggle('active', Number(b.dataset.k) === Number(ecZoom));
+            });
+        }
+
+        function ecSetZoom(k) {
+            ecZoom = Number(k) || 2;
+            ecApplyZoom();
+            ecSave();
+        }
+
+        function ecAdd() {
+            const aEl = ecEl('ec_a');
+            if (!aEl) return;
+            const a = (aEl.value || '').trim();
+            if (!a) { showToast("Indique d'abord le n° d'allée."); aEl.focus(); return; }
+            if (!/^\d+$/.test(a)) { showToast("Le n° d'allée doit être un nombre."); aEl.focus(); return; }
+
+            const etg = ((ecEl('ec_etg') || {}).value || '').trim().toUpperCase();
+            const niv = ((ecEl('ec_niv') || {}).value || '').trim();
+            const pl = ((ecEl('ec_pl') || {}).value || '').trim().toUpperCase();
+            const filled = [etg, niv, pl].filter(Boolean).length;
+            if (filled > 0 && filled < 3) { showToast("Complète étagère, étage et place — ou laisse les 3 vides pour afficher l'allée seule."); return; }
+            if (niv && !/^\d+$/.test(niv)) { showToast("L'étage doit être un nombre."); return; }
+
+            const sel = ecEl('ec_area');
+            ecArea = sel && sel.value ? sel.value : ecArea;
+
+            if (filled === 0) {
+                if (ecItems.some(i => i.type === 'allee' && i.z === ecArea && String(i.a) === a)) {
+                    showToast('Cette allée est déjà affichée.');
+                    return;
+                }
+                ecItems.push({ type: 'allee', z: ecArea, a });
+                showToast('Allée ' + a + ' affichée.');
+            } else {
+                const doublon = ecItems.some(i => i.type === 'emp' && i.z === ecArea && String(i.a) === a &&
+                    i.etg === etg && String(i.niv) === niv && i.pl === pl);
+                if (doublon) { showToast('Cet emplacement est déjà affiché.'); return; }
+                ecItems.push({ type: 'emp', z: ecArea, a, etg, niv, pl });
+                showToast('Emplacement ' + a + ' ' + etg + niv + pl + ' ajouté.');
+                ['ec_etg', 'ec_niv', 'ec_pl'].forEach(id => { const el = ecEl(id); if (el) el.value = ''; });
+                const e2 = ecEl('ec_etg');
+                if (e2) e2.focus();
+            }
+            ecRender();
+            ecSave();
+        }
+
+        function ecRemove(idx) {
+            if (!(idx >= 0 && idx < ecItems.length)) return;
+            ecItems.splice(idx, 1);
+            ecRender();
+            ecSave();
+        }
+
+        function ecClear() {
+            if (!ecItems.length) return;
+            if (!confirm('Retirer toutes les étiquettes de l\'écran ?')) return;
+            ecItems = [];
+            ecRender();
+            ecSave();
+        }
+
+        function ecFullscreen() {
+            const z = ecEl('ecran-zone');
+            if (!z) return;
+            try {
+                if (document.fullscreenElement) { document.exitFullscreen(); }
+                else if (z.requestFullscreen) { z.requestFullscreen(); }
+                else { showToast('Le plein écran n\'est pas disponible ici (F11).'); }
+            } catch (e) { showToast('Plein écran refusé — utilise F11.'); }
+        }
+
+        function ecCard(innerHtml, cap, idx) {
+            // innerHtml est construit par ecAlleeCards / ecEmpCard : toutes les valeurs
+            // saisies passent par escapeHtml(), le reste est un data: URL généré localement.
+            const wrap = document.createElement('div');
+            wrap.className = 'ec-card';
+
+            const x = document.createElement('button');
+            x.type = 'button';
+            x.className = 'ec-card-x';
+            x.title = 'Retirer';
+            x.innerHTML = '&times;';
+            x.addEventListener('click', ev => { ev.stopPropagation(); ecRemove(idx); });
+
+            const lw = document.createElement('div');
+            lw.className = 'ec-label-wrap';
+            const lab = document.createElement('div');
+            lab.className = 'label-style ec-label';
+            lab.innerHTML = innerHtml;
+            lw.appendChild(lab);
+
+            const c = document.createElement('div');
+            c.className = 'ec-card-cap';
+            c.textContent = cap;
+
+            wrap.append(x, lw, c);
+            return wrap;
+        }
+
+        function ecAlleeCards(it, idx) {
+            const zF = String(it.z).padStart(2, '0');
+            const aF = String(it.a).padStart(2, '0');
+            return [
+                { text: '20330000' + zF + aF, d: 'A ➔ Z' },
+                { text: '20330100' + zF + aF, d: 'Z ➔ A' }
+            ].map(conf => {
+                const url = renderCodeToPng({ bcid: 'ean13', text: conf.text, scale: 4, height: 14 });
+                const html = `
+                    <div class="allee-header">Area ${escapeHtml(it.z)} Room ${escapeHtml(it.a)}</div>
+                    <div class="allee-dir">${conf.d}</div>
+                    <div class="barcode-box tall-barcode"><img src="${url}" alt=""></div>
+                `;
+                return ecCard(html, 'Allée ' + it.a + ' · ' + conf.d, idx);
+            });
+        }
+
+        function ecEmpCard(it, idx) {
+            const z = String(it.z);
+            const code = parseInt((z == '0' ? '2030' : '21' + ('0' + z).slice(-2)) + '00000000') +
+                (parseInt(it.a, 10) * 1000000) +
+                (it.etg.charCodeAt(0) - 64) * 10000 +
+                (parseInt(it.niv, 10) * 100) +
+                (it.pl.charCodeAt(0) - 64);
+            const dm = dmPngData(code.toString(), 7, 2);
+            const texte = `${it.a} ${it.etg}${it.niv}${it.pl}`;
+            const html = `
+                <div class="emp-top-row">
+                    <div class="area-block">
+                        <span class="area-title">AREA</span>
+                        <span class="area-num">${escapeHtml(it.z)}</span>
+                    </div>
+                    <div class="barcode-box dm-box"><img src="${dm.dataUrl}" alt=""${imgSizeStyle(dm.dots)}></div>
+                </div>
+                <div class="emp-bottom-text">${escapeHtml(texte)}</div>
+            `;
+            return ecCard(html, 'Emplacement ' + texte, idx);
+        }
+
+        function ecRender() {
+            const board = ecEl('ec-board');
+            if (!board) return;
+            const empty = ecEl('ec-empty');
+            board.querySelectorAll('.ec-card').forEach(n => n.remove());
+
+            if (!ecItems.length) {
+                if (empty) empty.style.display = 'flex';
+                return;
+            }
+            if (empty) empty.style.display = 'none';
+            ecItems.forEach((it, idx) => {
+                if (it.type === 'allee') ecAlleeCards(it, idx).forEach(c => board.appendChild(c));
+                else board.appendChild(ecEmpCard(it, idx));
+            });
+        }
+
         window.onload = () => {
             initTheme();
+            ecInit();
             switchTab('emplacement', document.getElementById('btn-emp'));
             initWebUsb();
             bpReady().then(updatePrinterStatus);
