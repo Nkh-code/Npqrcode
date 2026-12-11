@@ -843,6 +843,25 @@
         .ec-btn-add { background: var(--accent); border-color: var(--accent); color: #fff; }
         .ec-btn-add:hover { background: var(--accent); filter: brightness(1.08); }
         .ec-btn-ghost { width: 38px; padding: 0; }
+        .ec-switch {
+            display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px;
+            border: 1px solid var(--card-border); border-radius: var(--radius-sm);
+            background: var(--surface); cursor: pointer; user-select: none;
+        }
+        .ec-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+        .ec-switch-track {
+            width: 34px; height: 20px; border-radius: 999px; background: var(--input-border);
+            position: relative; transition: background .15s ease; flex-shrink: 0;
+        }
+        .ec-switch-dot {
+            position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+            background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s ease;
+        }
+        .ec-switch input:checked + .ec-switch-track { background: var(--accent); }
+        .ec-switch input:checked + .ec-switch-track .ec-switch-dot { transform: translateX(14px); }
+        .ec-switch input:focus-visible + .ec-switch-track { box-shadow: 0 0 0 3px var(--accent-light); }
+        .ec-switch-lbl { font-size: 12.5px; font-weight: 700; color: var(--text-secondary); white-space: nowrap; }
+        .ec-code { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--text-muted); letter-spacing: .5px; }
         .ec-zoom { display: flex; border: 1px solid var(--card-border); border-radius: var(--radius-sm); overflow: hidden; }
         .ec-zoom-btn {
             height: 36px; width: 42px; border: 0; background: var(--surface); color: var(--text-secondary);
@@ -1061,6 +1080,11 @@
                     <span>Ajouter</span>
                 </button>
                 <div class="ec-spacer"></div>
+                <label class="ec-switch" title="Inclure le dernier chiffre du code de l'emplacement (certains scanners ne le lisent pas)">
+                    <input type="checkbox" id="ec_last" checked onchange="ecToggleLast(this.checked)">
+                    <span class="ec-switch-track"><span class="ec-switch-dot"></span></span>
+                    <span class="ec-switch-lbl">Dernier chiffre</span>
+                </label>
                 <div class="ec-zoom">
                     <button class="ec-zoom-btn active" data-k="2" onclick="ecSetZoom(2)">2×</button>
                     <button class="ec-zoom-btn" data-k="3" onclick="ecSetZoom(3)">3×</button>
@@ -1885,6 +1909,7 @@
         const EC_KEY = 'nkh_ecran_v1';
         let ecItems = [];
         let ecZoom = 2;
+        let ecLastDigit = true;
         let ecArea = '1';
         let ecReady = false;
 
@@ -1898,13 +1923,14 @@
                 if (s && Array.isArray(s.items)) ecItems = s.items.filter(i => i && (i.type === 'allee' || i.type === 'emp'));
                 if (s && s.zoom) ecZoom = Number(s.zoom) || 2;
                 if (s && s.area) ecArea = String(s.area);
+                if (s && typeof s.lastDigit === 'boolean') ecLastDigit = s.lastDigit;
             } catch (e) { /* stockage indisponible → on repart d'un écran vide */ }
         }
 
         function ecSave() {
             try {
                 const sel = ecEl('ec_area');
-                localStorage.setItem(EC_KEY, JSON.stringify({ items: ecItems, zoom: ecZoom, area: sel ? sel.value : ecArea }));
+                localStorage.setItem(EC_KEY, JSON.stringify({ items: ecItems, zoom: ecZoom, area: sel ? sel.value : ecArea, lastDigit: ecLastDigit }));
             } catch (e) { /* ignore */ }
         }
 
@@ -1938,6 +1964,9 @@
                 });
             });
 
+            const last = ecEl('ec_last');
+            if (last) last.checked = ecLastDigit;
+
             ecReady = true;
             ecApplyZoom();
             ecRender();
@@ -1959,6 +1988,14 @@
         function ecSetZoom(k) {
             ecZoom = Number(k) || 2;
             ecApplyZoom();
+            ecSave();
+        }
+
+        // Certains scanners ne lisent/transmettent pas le dernier chiffre du code :
+        // on peut donc générer le Data Matrix sans lui (uniquement dans cet onglet).
+        function ecToggleLast(on) {
+            ecLastDigit = !!on;
+            ecRender();
             ecSave();
         }
 
@@ -2025,7 +2062,7 @@
             } catch (e) { showToast('Plein écran refusé — utilise F11.'); }
         }
 
-        function ecCard(innerHtml, cap, idx) {
+        function ecCard(innerHtml, cap, idx, sub) {
             // innerHtml est construit par ecAlleeCards / ecEmpCard : toutes les valeurs
             // saisies passent par escapeHtml(), le reste est un data: URL généré localement.
             const wrap = document.createElement('div');
@@ -2050,6 +2087,12 @@
             c.textContent = cap;
 
             wrap.append(x, lw, c);
+            if (sub) {
+                const s = document.createElement('div');
+                s.className = 'ec-code';
+                s.textContent = sub;
+                wrap.appendChild(s);
+            }
             return wrap;
         }
 
@@ -2077,7 +2120,9 @@
                 (it.etg.charCodeAt(0) - 64) * 10000 +
                 (parseInt(it.niv, 10) * 100) +
                 (it.pl.charCodeAt(0) - 64);
-            const dm = dmPngData(code.toString(), 7, 2);
+            let codeStr = code.toString();
+            if (!ecLastDigit) codeStr = codeStr.slice(0, -1);
+            const dm = dmPngData(codeStr, 7, 2);
             const texte = `${it.a} ${it.etg}${it.niv}${it.pl}`;
             const html = `
                 <div class="emp-top-row">
@@ -2089,7 +2134,7 @@
                 </div>
                 <div class="emp-bottom-text">${escapeHtml(texte)}</div>
             `;
-            return ecCard(html, 'Emplacement ' + texte, idx);
+            return ecCard(html, 'Emplacement ' + texte, idx, codeStr);
         }
 
         function ecRender() {
