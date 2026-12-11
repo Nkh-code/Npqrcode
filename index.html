@@ -1201,10 +1201,20 @@
         }
 
         // Génère un code via bwip-js sur canvas temporaire -> PNG data URL (indispensable pour l'impression)
-        function renderCodeToPng(opts) {
+        // pad = marge blanche (zone de silence) : indispensable pour que les douchettes
+        // accrochent — bwip-js n'en ajoute aucune, et un code sans marge n'est pas lu.
+        function renderCodeToPng(opts, pad) {
             const canvas = document.createElement('canvas');
             bwipjs.toCanvas(canvas, opts);
-            return canvas.toDataURL('image/png');
+            if (!pad) return canvas.toDataURL('image/png');
+            const cv = document.createElement('canvas');
+            cv.width = canvas.width + pad * 2;
+            cv.height = canvas.height + pad * 2;
+            const ctx = cv.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, cv.width, cv.height);
+            ctx.drawImage(canvas, pad, pad);
+            return cv.toDataURL('image/png');
         }
 
         // Data Matrix rendu à la taille exacte de l'imprimante : 1 pixel = 1 dot (203 dpi)
@@ -2103,13 +2113,23 @@
                 { text: '20330000' + zF + aF, d: 'A ➔ Z' },
                 { text: '20330100' + zF + aF, d: 'Z ➔ A' }
             ].map(conf => {
-                const url = renderCodeToPng({ bcid: 'ean13', text: conf.text, scale: 4, height: 14 });
+                let val = conf.text;
+                let url;
+                if (ecLastDigit) {
+                    // EAN13 : 12 chiffres de données + clé de contrôle calculée automatiquement
+                    url = renderCodeToPng({ bcid: 'ean13', text: val, scale: 4, height: 14 }, 16);
+                } else {
+                    // Sans le dernier chiffre : un EAN13 à 11 chiffres n'existe pas → Code 128,
+                    // qui accepte n'importe quelle longueur (le code-barres change donc bien).
+                    val = val.slice(0, -1);
+                    url = renderCodeToPng({ bcid: 'code128', text: val, scale: 3, height: 18 }, 16);
+                }
                 const html = `
                     <div class="allee-header">Area ${escapeHtml(it.z)} Room ${escapeHtml(it.a)}</div>
                     <div class="allee-dir">${conf.d}</div>
                     <div class="barcode-box tall-barcode"><img src="${url}" alt=""></div>
                 `;
-                return ecCard(html, 'Allée ' + it.a + ' · ' + conf.d, idx);
+                return ecCard(html, 'Allée ' + it.a + ' · ' + conf.d, idx, val);
             });
         }
 
